@@ -1,6 +1,9 @@
 import type OpenAI from "openai";
 import { isRecord } from "../utils/index.ts";
 import type { Session } from "../utils/session.ts";
+import fsp from "node:fs/promises";
+
+const LOG_CHUNKS = ["true", "1"].includes(String(process.env.LAWT_LOG_CHUNKS));
 
 type GenerateParams = {
   client: OpenAI;
@@ -54,6 +57,8 @@ export async function* generate({
     let finished = false;
 
     for await (const chunk of stream) {
+      if (LOG_CHUNKS)
+        await fsp.appendFile("chunks.jsonl", `${JSON.stringify(chunk)}\n`);
       if (chunk.usage) usage = chunk.usage;
       if (!chunk.choices.length) continue;
       const { delta, finish_reason } = chunk.choices[0];
@@ -82,6 +87,8 @@ export async function* generate({
       { ...params, stream: false },
       { signal },
     );
+    if (LOG_CHUNKS)
+      await fsp.appendFile("chunks.jsonl", `${JSON.stringify(response)}\n`);
     if (!response.choices.length) {
       yield { finish_reason: "done", usage: response.usage };
     }
