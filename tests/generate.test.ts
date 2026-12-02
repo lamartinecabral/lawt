@@ -13,6 +13,7 @@ type StreamChunk = {
     finish_reason: string | null;
   }>;
   usage?: Record<string, unknown>;
+  timings?: Record<string, unknown> | null;
 };
 
 const sampleDir = path.join(import.meta.dirname, "samples");
@@ -95,6 +96,8 @@ describe("generate stream samples", () => {
 
       const toolCalls = results.flatMap((result) => result.tool_calls ?? []);
       const usage = chunks.findLast((chunk) => chunk.usage)?.usage;
+      const timings =
+        chunks.findLast((chunk) => chunk.timings)?.timings ?? null;
       const finish_reason = chunks
         .flatMap((chunk) => chunk.choices)
         .find((choice) => choice.finish_reason)?.finish_reason;
@@ -136,7 +139,7 @@ describe("generate stream samples", () => {
       );
       assert.deepStrictEqual(
         results.find((result) => result.usage),
-        { usage },
+        { usage, timings },
       );
     });
   }
