@@ -1,7 +1,7 @@
+import fsp from "node:fs/promises";
 import type OpenAI from "openai";
 import { isRecord } from "../utils/index.ts";
 import type { Session } from "../utils/session.ts";
-import fsp from "node:fs/promises";
 
 const LOG_CHUNKS = ["true", "1"].includes(String(process.env.LAWT_LOG_CHUNKS));
 
@@ -21,6 +21,7 @@ export type GenerateResult = Partial<
       finish_reason: string;
     } & {
       usage?: OpenAI.Completions.CompletionUsage | null;
+      timings?: Record<string, unknown> | null;
     }
 >;
 
@@ -54,12 +55,14 @@ export async function* generate({
 
     const toolCalls: ToolCall[] = [];
     let usage: OpenAI.Completions.CompletionUsage | null = null;
+    let timings: Record<string, unknown> | null = null;
     let finished = false;
 
     for await (const chunk of stream) {
       if (LOG_CHUNKS)
         await fsp.appendFile("chunks.jsonl", `${JSON.stringify(chunk)}\n`);
       if (chunk.usage) usage = chunk.usage;
+      if ("timings" in chunk && chunk.timings) timings = { ...chunk.timings };
       if (!chunk.choices.length) continue;
       const { delta, finish_reason } = chunk.choices[0];
       if (getThinking(delta)) {
@@ -81,7 +84,7 @@ export async function* generate({
         finished = true;
       }
     }
-    if (usage) yield { usage };
+    if (usage || timings) yield { usage, timings };
   } else {
     const response = await client.chat.completions.create(
       { ...params, stream: false },
@@ -105,7 +108,11 @@ export async function* generate({
       // @ts-expect-error multiple types of tools calls are not expected
       yield { tool_calls: message.tool_calls };
     }
-    yield { finish_reason, usage: response.usage };
+    const timings =
+      "timings" in response && response.timings
+        ? { ...response.timings }
+        : null;
+    yield { finish_reason, usage: response.usage, timings };
     return;
   }
 }

@@ -10,6 +10,7 @@ import {
   showAvailableModels,
 } from "./commands/list.ts";
 import { setProviderCommand } from "./commands/provider.ts";
+import type { GenerateResult } from "./runner/generate.ts";
 import { run } from "./runner/index.ts";
 import type { Usage } from "./utils/io.ts";
 import { finish, printMessages, printUsage } from "./utils/io.ts";
@@ -78,9 +79,14 @@ program
       total_completion_tokens: 0,
       last_request: undefined,
     };
+    let timings: GenerateResult["timings"] = null;
 
     while (true) {
-      const { finishReason, usage: usageData } = await run({
+      const {
+        finishReason,
+        usage: usageData,
+        timings: timingsData,
+      } = await run({
         client,
         modelId,
         session,
@@ -93,7 +99,9 @@ program
           usageData.total_completion_tokens ?? 0,
         );
       }
-
+      if (timingsData) {
+        timings = timingsData;
+      }
       if (!options.resume && options.exec && finishReason !== "cancelled") {
         finish();
         process.exit(0);
@@ -132,6 +140,13 @@ program
         const success = printUsage(usage);
         if (!success) {
           console.log(pc.dim("No usage data available for this session."));
+        }
+      }
+      if (finishReason === "timings_command") {
+        if (timings) {
+          console.log(pc.dim(JSON.stringify(timings, null, 2)));
+        } else {
+          console.log(pc.dim("No timings data available for this session."));
         }
       }
     }

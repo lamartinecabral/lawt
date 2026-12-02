@@ -6,7 +6,7 @@ import { Abortables, RateLimiter, sleep } from "../utils/index.ts";
 import type { Usage } from "../utils/io.ts";
 import { input, printMessage } from "../utils/io.ts";
 import type { Session } from "../utils/session.ts";
-import type { Thinking, ToolCall } from "./generate.ts";
+import type { GenerateResult, Thinking, ToolCall } from "./generate.ts";
 import {
   appendThinking,
   extraContent,
@@ -19,6 +19,7 @@ type FinishReason =
   | "cancelled"
   | "exit_command"
   | "usage_command"
+  | "timings_command"
   | "export_command"
   | "export_toolcalls_command";
 
@@ -46,6 +47,7 @@ export const run: RunType = async ({
 
     if (["/exit", "/quit"].includes(prompt)) return done("exit_command");
     if (prompt === "/usage") return done("usage_command");
+    if (prompt === "/timings") return done("timings_command");
     if (prompt.startsWith("/export"))
       return prompt.includes("tool")
         ? done("export_toolcalls_command")
@@ -58,6 +60,7 @@ export const run: RunType = async ({
     last_request: undefined,
     total_completion_tokens: 0,
   };
+  let timings: GenerateResult["timings"] = null;
 
   while (true) {
     const spinner = ora().start();
@@ -146,6 +149,9 @@ export const run: RunType = async ({
         usage.last_request = delta.usage;
         usage.total_completion_tokens += Number(delta.usage.completion_tokens);
       }
+      if (delta.timings) {
+        timings = delta.timings;
+      }
     }
 
     Abortables.delete(controller);
@@ -159,7 +165,7 @@ export const run: RunType = async ({
 
     if (!toolCalls.length) {
       if (controller.aborted) return done("cancelled");
-      return done("done", usage);
+      return done("done", usage, timings);
     }
 
     for (const toolCall of toolCalls) {
@@ -180,8 +186,12 @@ export const run: RunType = async ({
   }
 };
 
-const done = (finishReason: FinishReason, usage?: Usage) => {
-  return { finishReason, usage };
+const done = (
+  finishReason: FinishReason,
+  usage?: Usage,
+  timings?: GenerateResult["timings"],
+) => {
+  return { finishReason, usage, timings };
 };
 
 const isUsersTurn = (session: Session) => {
