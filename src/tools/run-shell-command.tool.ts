@@ -1,5 +1,5 @@
 import z from "zod";
-import { fail, ok, runCommand, tool } from "./utils.ts";
+import { fail, ok, runCommand, tool, TOOL_OUTPUT_LIMIT } from "./utils.ts";
 
 export const run_shell_command = tool({
   name: "run_shell_command",
@@ -23,6 +23,7 @@ export const run_shell_command = tool({
               ...(result.stderr ? { stderr: result.stderr } : {}),
               ...(!result.stdout && !result.stderr ? result : {}),
             }),
+        TOOL_OUTPUT_LIMIT * 5,
       );
     } catch (err) {
       return fail(err instanceof Error ? err.message : String(err));

@@ -4,7 +4,7 @@ import path from "node:path";
 import type z from "zod";
 import { ellipsis } from "../utils/index.ts";
 
-export const TOOL_OUTPUT_LIMIT = 50000;
+export const TOOL_OUTPUT_LIMIT = 10000;
 
 export const tool = <T extends z.ZodObject>(params: {
   name: string;
@@ -60,8 +60,8 @@ function resolveExistingPath(targetPath: string) {
   }
 }
 
-export function ok(data: string) {
-  return { success: true as const, data: truncate(data, TOOL_OUTPUT_LIMIT) };
+export function ok(data: string, limit: number = TOOL_OUTPUT_LIMIT) {
+  return { success: true as const, data: truncate(data, limit) };
 }
 
 export function fail(error: string) {
