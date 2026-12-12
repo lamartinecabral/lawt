@@ -135,7 +135,7 @@ export const printMessages = (
   const toolCalls: FunctionToolCall[] = [];
   for (const message of messages) {
     if (message.role === "user") {
-      printMessage("user", String(message.content));
+      printMessage("user", displayContent(message.content));
       continue;
     }
 
@@ -163,6 +163,21 @@ export const printMessages = (
       printMessage("tool", name, args, output);
     }
   }
+};
+
+const displayContent = (
+  content: OpenAI.ChatCompletionUserMessageParam["content"],
+) => {
+  if (typeof content === "string") return content;
+  return content
+    .map((part) =>
+      part.type === "text"
+        ? part.text
+        : part.type === "image_url"
+          ? "[image attached]"
+          : "[media attached]",
+    )
+    .join("\n");
 };
 
 export type Usage = {

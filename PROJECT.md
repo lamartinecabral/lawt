@@ -41,7 +41,7 @@ The model can call these built-in tools:
 | Tool                     | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `list_directory`         | List files and subdirectories at a workspace path.                   |
-| `read_file`              | Read a file, optionally selecting a 1-indexed line range.            |
+| `read_file`              | Read text by line range or attach supported images as visual input.  |
 | `write_file`             | Create a file and parent directories, or overwrite an existing file. |
 | `replace_string_in_file` | Replace one exact, unique string in a file.                          |
 | `file_search`            | Find files by glob pattern.                                          |

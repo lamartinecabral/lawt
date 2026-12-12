@@ -6,13 +6,20 @@ import { ellipsis } from "../utils/index.ts";
 
 export const TOOL_OUTPUT_LIMIT = 10000;
 
+export type ToolImage = {
+  mimeType: string;
+  base64: string;
+};
+
+export type ToolResult =
+  | { success: true; data: string; image?: ToolImage }
+  | { success: false; error: string };
+
 export const tool = <T extends z.ZodObject>(params: {
   name: string;
   description: string;
   schema: T;
-  execute: (
-    _args: z.infer<T>,
-  ) => Promise<ReturnType<typeof fail> | ReturnType<typeof ok>>;
+  execute: (_args: z.infer<T>) => Promise<ToolResult>;
 }) => params;
 
 export function getResolvedPath(unresolvedPath = "") {
@@ -62,6 +69,10 @@ function resolveExistingPath(targetPath: string) {
 
 export function ok(data: string, limit: number = TOOL_OUTPUT_LIMIT) {
   return { success: true as const, data: truncate(data, limit) };
+}
+
+export function okWithImage(data: string, image: ToolImage) {
+  return { success: true as const, data, image };
 }
 
 export function fail(error: string) {

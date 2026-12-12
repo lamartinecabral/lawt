@@ -168,6 +168,7 @@ export const run: RunType = async ({
       return done("done", usage, timings);
     }
 
+    const imageParts: OpenAI.ChatCompletionContentPart[] = [];
     for (const toolCall of toolCalls) {
       const tool_name = toolCall.function?.name ?? "";
       const args = toolCall.function?.arguments ?? "";
@@ -180,8 +181,25 @@ export const run: RunType = async ({
         ...extraContent(toolCall),
       });
 
+      if (result.success && result.image) {
+        imageParts.push({
+          type: "text",
+          text: `Image returned by ${tool_name}: ${content}`,
+        });
+        imageParts.push({
+          type: "image_url",
+          image_url: {
+            url: `data:${result.image.mimeType};base64,${result.image.base64}`,
+          },
+        });
+      }
+
       printMessage("tool", tool_name, args, content);
       await sleep(200);
+    }
+
+    if (imageParts.length) {
+      session.push({ role: "user", content: imageParts });
     }
   }
 };
