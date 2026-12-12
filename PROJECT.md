@@ -85,12 +85,12 @@ The commands update the `inference` object in `~/.lawt/providers.json` and the s
     }
   },
   "webSearch": {
-    "puppeteer": { "chromePath": "default" }
+    "exa": { "apiKey": "your-exa-api-key" }
   }
 }
 ```
 
-Save that object in `~/.lawt/providers.json`. The web-search fields are optional; configure `puppeteer.chromePath`, `tavily.apiKey`, or `ollama.apiKey` as needed.
+Save that object in `~/.lawt/providers.json`. Web search is optional and requires an API key for Ollama, Tavily, or Exa. Configure the key as `ollama.apiKey`, `tavily.apiKey`, or `exa.apiKey`. If multiple keys are configured, LAWT uses the first available provider in that order.
 
 ```json
 {
@@ -100,7 +100,7 @@ Save that object in `~/.lawt/providers.json`. The web-search fields are optional
 
 Save the selected identifier in `~/.lawt/settings.json` under `provider.inference`.
 
-Each inference entry needs a `baseURL` and `apiKey`. If `settings.provider.inference` is missing, set to `"default"`, names an unknown provider, or selects an entry without both fields, LAWT uses the default Llama provider. The optional `webSearch` settings retain the existing `puppeteer.chromePath`, `tavily.apiKey`, and `ollama.apiKey` fields. See the guides for [Llama](./docs/llama.md) and [Ollama](./docs/ollama.md) for provider-specific setup details.
+Each inference entry needs a `baseURL` and `apiKey`. If `settings.provider.inference` is missing, set to `"default"`, names an unknown provider, or selects an entry without both fields, LAWT uses the default Llama provider. Optional web search supports `ollama.apiKey`, `tavily.apiKey`, and `exa.apiKey`; when more than one is set, the provider priority is Ollama, Tavily, then Exa. See the guides for [Llama](./docs/llama.md) and [Ollama](./docs/ollama.md) for provider-specific setup details.
 
 ## Development
 

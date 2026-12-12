@@ -71,8 +71,8 @@ export type Providers = {
     tavily?: {
       apiKey?: string;
     };
-    puppeteer?: {
-      chromePath?: string;
+    exa?: {
+      apiKey?: string;
     };
   };
 };

@@ -8,7 +8,7 @@ export const getClient = async () => {
   return await getWebSearchClient({
     ollama: { apiKey: provider.webSearch?.ollama?.apiKey },
     tavily: { apiKey: provider.webSearch?.tavily?.apiKey },
-    puppeteer: { chromePath: provider.webSearch?.puppeteer?.chromePath },
+    exa: { apiKey: provider.webSearch?.exa?.apiKey },
   });
 };
 
