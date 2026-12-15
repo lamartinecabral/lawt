@@ -1,10 +1,87 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { createCanvas } from "@napi-rs/canvas";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type z from "zod";
 import { ellipsis } from "../utils/index.ts";
 
-export const TOOL_OUTPUT_LIMIT = 10000;
+export const imageMimeTypes: Record<string, string> = {
+  ".gif": "image/gif",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
+async function withPdfDocument<T>(
+  content: Buffer,
+  callback: (
+    document: Awaited<ReturnType<typeof getDocument>["promise"]>,
+  ) => Promise<T>,
+) {
+  const loadingTask = getDocument({
+    data: new Uint8Array(content),
+    useSystemFonts: true,
+  });
+
+  try {
+    return await callback(await loadingTask.promise);
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+export function extractPdfText(content: Buffer) {
+  return withPdfDocument(content, async (document) => {
+    const pages: string[] = [];
+
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
+      const page = await document.getPage(pageNumber);
+      const textContent = await page.getTextContent();
+      pages.push(
+        textContent.items
+          .filter((item) => "str" in item)
+          .map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`)
+          .join(""),
+      );
+    }
+
+    return pages.join("\n");
+  });
+}
+
+export function renderPdfPage(content: Buffer, pageNumber: number) {
+  return withPdfDocument(content, async (document) => {
+    if (pageNumber > document.numPages) {
+      throw new Error(
+        `Page ${pageNumber} is out of range. This PDF has ${document.numPages} pages.`,
+      );
+    }
+
+    const page = await document.getPage(pageNumber);
+    const baseViewport = page.getViewport({ scale: 1 });
+    const scale = 1600 / Math.max(baseViewport.width, baseViewport.height);
+    const viewport = page.getViewport({ scale });
+    const canvas = createCanvas(
+      Math.ceil(viewport.width),
+      Math.ceil(viewport.height),
+    );
+
+    await page.render({
+      canvas: null,
+      canvasContext: canvas.getContext("2d"),
+      viewport,
+    }).promise;
+
+    return {
+      base64: canvas.toBuffer("image/png").toString("base64"),
+      pageCount: document.numPages,
+    };
+  });
+}
+
+export const TOOL_OUTPUT_LIMIT = 50000;
 
 export type ToolImage = {
   mimeType: string;
