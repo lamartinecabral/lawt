@@ -81,7 +81,7 @@ export function renderPdfPage(content: Buffer, pageNumber: number) {
   });
 }
 
-export const TOOL_OUTPUT_LIMIT = 50000;
+export const TOOL_OUTPUT_LIMIT = 10000;
 
 export type ToolImage = {
   mimeType: string;
