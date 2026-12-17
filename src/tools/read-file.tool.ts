@@ -15,7 +15,7 @@ import {
 export const read_file = tool({
   name: "read_file",
   description:
-    "Read a text file or extract text from a PDF, optionally selecting a 1-indexed line range.",
+    "Read the contents of a file. You must specify the line range you're interested in. Line numbers are 1-indexed.",
   schema: z.object({
     path: z.string().describe("The relative path of the file to read."),
     start_line: z
