@@ -3,7 +3,7 @@ import { fail, ok, runCommand, TOOL_OUTPUT_LIMIT, tool } from "./utils.ts";
 
 export const run_shell_command = tool({
   name: "run_shell_command",
-  description: "This tool allows you to execute shell commands.",
+  description: "Execute shell commands.",
   schema: z.object({
     command: z.string().describe("The shell command to run."),
     limit: z

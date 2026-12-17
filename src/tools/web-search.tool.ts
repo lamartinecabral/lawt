@@ -17,7 +17,7 @@ export const web_search = tool({
   description:
     "Search the live web for current events, news, or general real-time information.",
   schema: z.object({
-    query: z.string().describe("The specific search query to execute."),
+    query: z.string().describe("The specific search query."),
   }),
   async execute(args) {
     try {

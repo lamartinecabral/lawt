@@ -14,8 +14,7 @@ import {
 
 export const read_file = tool({
   name: "read_file",
-  description:
-    "Read the contents of a file. You must specify the line range you're interested in. Line numbers are 1-indexed.",
+  description: "Read the text content of a file.",
   schema: z.object({
     path: z.string().describe("The relative path of the file to read."),
     start_line: z
@@ -35,7 +34,7 @@ export const read_file = tool({
       const stats = await fsp.stat(resolvedPath);
 
       if (!stats.isFile()) {
-        return fail(`Not a file: ${args.path}`);
+        return fail(`Not a file: ${resolvedPath}`);
       }
 
       const content = await fsp.readFile(resolvedPath);
@@ -43,7 +42,7 @@ export const read_file = tool({
 
       if (imageMimeTypes[extension]) {
         return fail(
-          `Not a text file: ${args.path}. Use view_image to inspect it.`,
+          `Not a text file: ${resolvedPath}. Use view_image to inspect it.`,
         );
       }
 

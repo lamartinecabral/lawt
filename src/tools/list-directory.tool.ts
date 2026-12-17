@@ -5,7 +5,7 @@ import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 export const list_directory = tool({
   name: "list_directory",
   description:
-    "List the contents of a directory. Result will have the name of the child. If the name ends in /, it's a folder, otherwise a file",
+    "List the contents of a directory. If a name ends in /, it's a folder, otherwise a file",
   schema: z.object({
     path: z.string().describe("The relative path to the directory to list."),
   }),
@@ -15,7 +15,7 @@ export const list_directory = tool({
 
       const stats = await fsp.stat(resolvedPath);
       if (!stats.isDirectory()) {
-        return fail(`Not a directory: ${args.path}`);
+        return fail(`Not a directory: ${resolvedPath}`);
       }
 
       const entries = await fsp.readdir(resolvedPath, { withFileTypes: true });

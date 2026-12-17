@@ -5,8 +5,7 @@ import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const replace_string_in_file = tool({
   name: "replace_string_in_file",
-  description:
-    "This tool allows you to replace a specific string in a file with a new string.",
+  description: "Replace a specific string in a file with a new string.",
   schema: z.object({
     path: z.string().describe("The relative path of the file to update."),
     old_text: z
@@ -21,7 +20,7 @@ export const replace_string_in_file = tool({
       const resolvedPath = getResolvedPath(args.path);
       const stats = await fsp.stat(resolvedPath);
       if (!stats.isFile()) {
-        return fail(`Not a file: ${args.path}`);
+        return fail(`Not a file: ${resolvedPath}`);
       }
 
       const original = await fsp.readFile(resolvedPath, "utf-8");
