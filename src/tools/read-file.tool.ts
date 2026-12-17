@@ -55,18 +55,23 @@ export const read_file = tool({
           ? await extractPdfText(content)
           : content.toString("utf-8");
 
+      let limit: number | undefined = undefined;
+
       if (!args.start_line && !args.end_line) {
-        if (text.length > TOOL_OUTPUT_LIMIT)
+        limit = TOOL_OUTPUT_LIMIT;
+        if (text.length > limit)
           throw new Error(
             "This file is too large. You should use `start_line` and `end_line` to read only a section of the file.",
           );
+      } else {
+        limit = 1e9;
       }
 
       const lines = text.split(/\r\n|\r|\n/);
       const startIndex = (args.start_line ?? 1) - 1;
       const endIndex = Math.min(lines.length, args.end_line ?? lines.length);
 
-      return ok(lines.slice(startIndex, endIndex).join("\n"));
+      return ok(lines.slice(startIndex, endIndex).join("\n"), limit);
     } catch (err) {
       return fail(err instanceof Error ? err.message : String(err));
     }

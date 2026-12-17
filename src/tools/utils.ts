@@ -6,6 +6,8 @@ import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type z from "zod";
 import { ellipsis } from "../utils/index.ts";
 
+export const TOOL_OUTPUT_LIMIT = 10000;
+
 export const imageMimeTypes: Record<string, string> = {
   ".gif": "image/gif",
   ".jpeg": "image/jpeg",
@@ -94,8 +96,6 @@ export async function renderPdfPage(content: Buffer, pageNumber: number) {
     };
   });
 }
-
-export const TOOL_OUTPUT_LIMIT = 10000;
 
 export type ToolImage = {
   mimeType: string;
