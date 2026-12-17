@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createCanvas } from "@napi-rs/canvas";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type z from "zod";
 import { ellipsis } from "../utils/index.ts";
 
@@ -14,13 +14,11 @@ export const imageMimeTypes: Record<string, string> = {
   ".webp": "image/webp",
 };
 
-async function withPdfDocument<T>(
+const withPdfDocument = async <T>(
   content: Buffer,
-  callback: (
-    document: Awaited<ReturnType<typeof getDocument>["promise"]>,
-  ) => Promise<T>,
-) {
-  const loadingTask = getDocument({
+  callback: (document: pdfjs.PDFDocumentProxy) => Promise<T>,
+) => {
+  const loadingTask = pdfjs.getDocument({
     data: new Uint8Array(content),
     useSystemFonts: true,
   });
@@ -30,28 +28,44 @@ async function withPdfDocument<T>(
   } finally {
     await loadingTask.destroy();
   }
-}
+};
 
-export function extractPdfText(content: Buffer) {
+const extractPageText = async (
+  document: pdfjs.PDFDocumentProxy,
+  pageNumber: number,
+) => {
+  const page = await document.getPage(pageNumber);
+  const textContent = await page.getTextContent();
+  return textContent.items
+    .filter((item) => "str" in item)
+    .map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`)
+    .join("");
+};
+
+export async function extractPdfText(content: Buffer) {
   return withPdfDocument(content, async (document) => {
     const pages: string[] = [];
-
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
-      const page = await document.getPage(pageNumber);
-      const textContent = await page.getTextContent();
-      pages.push(
-        textContent.items
-          .filter((item) => "str" in item)
-          .map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`)
-          .join(""),
-      );
+      const pageText = await extractPageText(document, pageNumber);
+      pages.push(pageText);
     }
-
     return pages.join("\n");
   });
 }
 
-export function renderPdfPage(content: Buffer, pageNumber: number) {
+export async function extractPdfPageText(content: Buffer, pageNumber: number) {
+  return withPdfDocument(content, async (document) => {
+    if (pageNumber > document.numPages) {
+      throw new Error(
+        `Page ${pageNumber} is out of range. This PDF has ${document.numPages} pages.`,
+      );
+    }
+    const pageText = await extractPageText(document, pageNumber);
+    return { text: pageText, pageCount: document.numPages };
+  });
+}
+
+export async function renderPdfPage(content: Buffer, pageNumber: number) {
   return withPdfDocument(content, async (document) => {
     if (pageNumber > document.numPages) {
       throw new Error(

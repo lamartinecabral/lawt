@@ -97,6 +97,7 @@ describe("tool registry", () => {
         "list_directory",
         "read_file",
         "view_image",
+        "load_pdf",
         "write_file",
         "replace_string_in_file",
         "file_search",
@@ -108,7 +109,7 @@ describe("tool registry", () => {
     );
   });
 
-  it("extracts PDF text with read_file and renders PDF pages with view_image", async () => {
+  it("extracts PDF text with read_file and loads PDF pages with load_pdf", async () => {
     await fs.writeFile(
       path.join(workspaceDir, "example.pdf"),
       createPdf(["First page", "Second page"]),
@@ -118,9 +119,10 @@ describe("tool registry", () => {
     assert.ok(expectSuccess(read).includes("First page"));
     assert.ok(expectSuccess(read).includes("Second page"));
 
-    const rendered = await executeToolCall("view_image", {
+    const rendered = await executeToolCall("load_pdf", {
       path: "example.pdf",
       page: 2,
+      mode: "render",
     });
     assert.ok(expectSuccess(rendered).includes("Rendered page 2 of 2"));
     assert.ok(rendered.result.success);
@@ -132,20 +134,34 @@ describe("tool registry", () => {
       "89504e470d0a1a0a",
     );
 
-    const firstDefaultPage = await executeToolCall("view_image", {
+    const firstPage = await executeToolCall("load_pdf", {
       path: "example.pdf",
+      page: 1,
+      mode: "render",
     });
-    assert.ok(expectSuccess(firstDefaultPage).includes("Rendered page 1 of 2"));
+    assert.ok(expectSuccess(firstPage).includes("Rendered page 1 of 2"));
 
-    const nextDefaultPage = await executeToolCall("view_image", {
+    const secondPage = await executeToolCall("load_pdf", {
       path: "example.pdf",
+      page: 2,
+      mode: "render",
     });
-    assert.ok(expectSuccess(nextDefaultPage).includes("Rendered page 2 of 2"));
+    assert.ok(expectSuccess(secondPage).includes("Rendered page 2 of 2"));
 
-    const afterLastPage = await executeToolCall("view_image", {
+    const outOfRangePage = await executeToolCall("load_pdf", {
       path: "example.pdf",
+      page: 3,
+      mode: "render",
     });
-    assert.ok(expectFailure(afterLastPage).includes("Page 3 is out of range"));
+    assert.ok(expectFailure(outOfRangePage).includes("Page 3 is out of range"));
+
+    const extractedPage = await executeToolCall("load_pdf", {
+      path: "example.pdf",
+      page: 2,
+    });
+    assert.ok(expectSuccess(extractedPage).includes("Second page"));
+    assert.ok(extractedPage.result.success);
+    assert.strictEqual(extractedPage.result.image, undefined);
   });
 
   it("loads image files with view_image and rejects them in read_file", async () => {

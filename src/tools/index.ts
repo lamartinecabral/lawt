@@ -2,6 +2,7 @@ import type OpenAI from "openai";
 import { file_search } from "./file-search.tool.ts";
 import { grep_search } from "./grep-search.tool.ts";
 import { list_directory } from "./list-directory.tool.ts";
+import { load_pdf } from "./load-pdf.tool.ts";
 import { read_file } from "./read-file.tool.ts";
 import { replace_string_in_file } from "./replace-string-in-file.tool.ts";
 import { run_shell_command } from "./run-shell-command.tool.ts";
@@ -15,6 +16,7 @@ const ALL_TOOLS = {
   list_directory,
   read_file,
   view_image,
+  load_pdf,
   write_file,
   replace_string_in_file,
   file_search,
