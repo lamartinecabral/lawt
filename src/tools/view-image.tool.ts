@@ -21,7 +21,7 @@ export const view_image = tool({
       const stats = await fsp.stat(resolvedPath);
 
       if (!stats.isFile()) {
-        return fail(`Not a file: ${resolvedPath}`);
+        return fail(`Not a file: ${args.path}`);
       }
 
       const extension = path.extname(resolvedPath).toLowerCase();
@@ -30,12 +30,12 @@ export const view_image = tool({
       if (mimeType) {
         const content = await fsp.readFile(resolvedPath);
         return okWithImage(
-          `Image attached: ${resolvedPath} (${mimeType}, ${content.byteLength} bytes).`,
+          `Image attached: ${args.path} (${mimeType}, ${content.byteLength} bytes).`,
           { mimeType, base64: content.toString("base64") },
         );
       }
 
-      return fail(`Unsupported image file: ${resolvedPath}`);
+      return fail(`Unsupported image file: ${args.path}`);
     } catch (err) {
       return fail(err instanceof Error ? err.message : String(err));
     }

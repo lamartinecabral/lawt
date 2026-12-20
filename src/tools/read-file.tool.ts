@@ -34,7 +34,7 @@ export const read_file = tool({
       const stats = await fsp.stat(resolvedPath);
 
       if (!stats.isFile()) {
-        return fail(`Not a file: ${resolvedPath}`);
+        return fail(`Not a file: ${args.path}`);
       }
 
       const content = await fsp.readFile(resolvedPath);
@@ -42,7 +42,7 @@ export const read_file = tool({
 
       if (imageMimeTypes[extension]) {
         return fail(
-          `Not a text file: ${resolvedPath}. Use view_image to inspect it.`,
+          `Not a text file: ${args.path}. Use view_image to inspect it.`,
         );
       }
 

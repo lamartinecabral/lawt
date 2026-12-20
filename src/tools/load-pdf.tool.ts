@@ -43,14 +43,14 @@ export const load_pdf = tool({
           args.page,
         );
         return ok(
-          `Extracted text from page ${args.page} of ${pageCount} from ${resolvedPath}\n\n${text}`,
+          `Extracted text from page ${args.page} of ${pageCount} from ${args.path}\n\n${text}`,
         );
       }
 
       const rendered = await renderPdfPage(content, args.page);
 
       return okWithImage(
-        `Rendered page ${args.page} of ${rendered.pageCount} from ${resolvedPath} as PNG.`,
+        `Rendered page ${args.page} of ${rendered.pageCount} from ${args.path} as PNG.`,
         { mimeType: "image/png", base64: rendered.base64 },
       );
     } catch (err) {

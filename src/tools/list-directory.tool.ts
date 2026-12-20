@@ -15,7 +15,7 @@ export const list_directory = tool({
 
       const stats = await fsp.stat(resolvedPath);
       if (!stats.isDirectory()) {
-        return fail(`Not a directory: ${resolvedPath}`);
+        return fail(`Not a directory: ${args.path}`);
       }
 
       const entries = await fsp.readdir(resolvedPath, { withFileTypes: true });

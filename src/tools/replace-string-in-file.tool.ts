@@ -20,7 +20,7 @@ export const replace_string_in_file = tool({
       const resolvedPath = getResolvedPath(args.path);
       const stats = await fsp.stat(resolvedPath);
       if (!stats.isFile()) {
-        return fail(`Not a file: ${resolvedPath}`);
+        return fail(`Not a file: ${args.path}`);
       }
 
       const original = await fsp.readFile(resolvedPath, "utf-8");
