@@ -11,7 +11,6 @@ import { view_image } from "./view-image.tool.ts";
 import { fetch_page_content, web_search } from "./web-search.tool.ts";
 import { write_file } from "./write-file.tool.ts";
 
-/** @type {{name: string, description: string, schema: z.ZodObject, execute: (...a:any[])=>any}[]} */
 const ALL_TOOLS = {
   list_directory,
   read_file,
@@ -26,8 +25,22 @@ const ALL_TOOLS = {
   fetch_page_content,
 } as const;
 
-export function toolsToOpenAIFormat() {
-  return Object.values(ALL_TOOLS).map<OpenAI.ChatCompletionFunctionTool>(
+const ESSENTIAL_TOOLS = {
+  list_directory,
+  read_file,
+  load_pdf,
+  write_file,
+  replace_string_in_file,
+  file_search,
+  grep_search,
+  run_shell_command,
+} as const;
+
+type Toolset = "all" | "essential";
+
+export function toolsToOpenAIFormat(toolset: Toolset = "all") {
+  const tools = toolset === "all" ? ALL_TOOLS : ESSENTIAL_TOOLS;
+  return Object.values(tools).map<OpenAI.ChatCompletionFunctionTool>(
     (tool) => ({
       type: "function",
       function: {
