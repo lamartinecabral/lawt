@@ -2,6 +2,7 @@ import { isUtf8 } from "node:buffer";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import {
   extractPdfText,
   fail,
@@ -73,7 +74,7 @@ export const read_file = tool({
 
       return ok(lines.slice(startIndex, endIndex).join("\n"), limit);
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

@@ -1,6 +1,7 @@
 import path from "node:path";
 import { glob } from "tinyglobby";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const file_search = tool({
@@ -25,7 +26,7 @@ export const file_search = tool({
 
       return ok(matches.sort((a, b) => a.localeCompare(b)).join("\n"));
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

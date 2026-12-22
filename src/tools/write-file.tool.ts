@@ -1,6 +1,7 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const write_file = tool({
@@ -33,7 +34,7 @@ export const write_file = tool({
         `file ${fileExists ? "overwritten" : "created"}: ${relativePath}`,
       );
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

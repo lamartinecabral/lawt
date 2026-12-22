@@ -1,6 +1,7 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import {
   fail,
   getResolvedPath,
@@ -37,7 +38,7 @@ export const view_image = tool({
 
       return fail(`Unsupported image file: ${args.path}`);
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

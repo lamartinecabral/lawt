@@ -1,4 +1,5 @@
 import type OpenAI from "openai";
+import { hasMessage } from "../utils/index.ts";
 import { file_search } from "./file-search.tool.ts";
 import { grep_search } from "./grep-search.tool.ts";
 import { list_directory } from "./list-directory.tool.ts";
@@ -61,7 +62,7 @@ export async function executeToolCall(name: string, rawArgs: unknown) {
     return {
       name,
       args,
-      result: fail(err instanceof Error ? err.message : String(err)),
+      result: fail(hasMessage(err) ? err.message : String(err)),
     };
   }
 
@@ -98,7 +99,7 @@ function parseToolArgs(rawArgs) {
       parsed = JSON.parse(rawArgs);
     } catch (err) {
       throw new Error(
-        `Invalid tool arguments JSON: ${err instanceof Error ? err.message : String(err)}`,
+        `Invalid tool arguments JSON: ${hasMessage(err) ? err.message : String(err)}`,
         { cause: err },
       );
     }

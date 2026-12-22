@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { glob } from "tinyglobby";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const grep_search = tool({
@@ -29,7 +30,7 @@ export const grep_search = tool({
         pattern = new RegExp(args.isRegexp ? query : escapeRegExp(query), "i");
       } catch (err) {
         return fail(
-          `Invalid search pattern: ${err instanceof Error ? err.message : String(err)}`,
+          `Invalid search pattern: ${hasMessage(err) ? err.message : String(err)}`,
         );
       }
 
@@ -61,7 +62,7 @@ export const grep_search = tool({
 
       return ok(parseResults(results));
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

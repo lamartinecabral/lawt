@@ -1,6 +1,6 @@
 import { getWebSearchClient } from "@lamartinecabral/web-search";
 import z from "zod";
-import { getProviders } from "../utils/index.ts";
+import { getProviders, hasMessage } from "../utils/index.ts";
 import { fail, ok, tool } from "./utils.ts";
 
 export const getClient = async () => {
@@ -41,7 +41,7 @@ export const web_search = tool({
 
       return ok(formatted || "No results found.");
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });
@@ -67,7 +67,7 @@ export const fetch_page_content = tool({
 
       return ok([`**TITLE**: ${title}`, `**CONTENT**:`, content].join("\n"));
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

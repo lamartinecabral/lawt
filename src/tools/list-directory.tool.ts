@@ -1,5 +1,6 @@
 import fsp from "node:fs/promises";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const list_directory = tool({
@@ -31,7 +32,7 @@ export const list_directory = tool({
 
       return ok(list.join("\n") || "Directory is empty");
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

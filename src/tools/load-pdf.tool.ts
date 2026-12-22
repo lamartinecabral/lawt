@@ -1,6 +1,7 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
 import z from "zod";
+import { hasMessage } from "../utils/index.ts";
 import {
   extractPdfPageText,
   fail,
@@ -54,7 +55,7 @@ export const load_pdf = tool({
         { mimeType: "image/png", base64: rendered.base64 },
       );
     } catch (err) {
-      return fail(err instanceof Error ? err.message : String(err));
+      return fail(hasMessage(err) ? err.message : String(err));
     }
   },
 });

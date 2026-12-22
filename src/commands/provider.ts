@@ -1,7 +1,12 @@
 import type { Command } from "commander";
 import pc from "picocolors";
 import type { Providers } from "../utils/index.ts";
-import { getProviders, isRecord, saveProviders } from "../utils/index.ts";
+import {
+  getProviders,
+  hasMessage,
+  isRecord,
+  saveProviders,
+} from "../utils/index.ts";
 import { finish, prompt } from "../utils/io.ts";
 import { loadSettings, setInferenceProvider } from "../utils/settings.ts";
 
@@ -168,10 +173,8 @@ function withProviderAction<T extends Array<unknown>>(
   return async (...args: T) => {
     try {
       await action(...args);
-    } catch (error) {
-      console.error(
-        pc.red(error instanceof Error ? error.message : String(error)),
-      );
+    } catch (err) {
+      console.error(pc.red(hasMessage(err) ? err.message : String(err)));
       process.exitCode = 1;
     } finally {
       finish();
