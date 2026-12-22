@@ -55,7 +55,7 @@ export const read_file = tool({
           ? await extractPdfText(content)
           : content.toString("utf-8");
 
-      let limit: number | undefined = undefined;
+      let limit: number | undefined;
 
       if (!args.start_line && !args.end_line) {
         limit = TOOL_OUTPUT_LIMIT;

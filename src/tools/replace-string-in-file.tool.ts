@@ -1,19 +1,20 @@
 import fsp from "node:fs/promises";
-import path from "node:path";
 import z from "zod";
 import { fail, getResolvedPath, ok, tool } from "./utils.ts";
 
 export const replace_string_in_file = tool({
   name: "replace_string_in_file",
-  description: "Replace a specific string in a file with a new string.",
+  description: "Edit a text file by replacing an exact string.",
   schema: z.object({
     path: z.string().describe("The relative path of the file to update."),
     old_text: z
       .string()
-      .describe("The exact text in the file that should be replaced."),
-    new_text: z
-      .string()
-      .describe("The new text that will replace the old text."),
+      .describe("Exact text to replace. Empty appends new_text."),
+    new_text: z.string().describe("Replacement text. Empty deletes old_text."),
+    replace_all: z
+      .boolean()
+      .optional()
+      .describe("Replace every match. Defaults to false."),
   }),
   async execute(args) {
     try {
@@ -28,30 +29,37 @@ export const replace_string_in_file = tool({
       let updated = original;
 
       if (args.old_text.length === 0) {
-        return fail("Invalid old_text: must not be empty.");
+        if (original.endsWith("\n")) {
+          updated = `${original}${replacement}`;
+        } else {
+          updated = `${original}\n${replacement}`;
+        }
+      } else {
+        const occurrences = original.split(args.old_text).length - 1;
+
+        if (occurrences === 0) {
+          return fail(`Text not found in file: ${args.old_text}`);
+        }
+
+        if (occurrences > 1 && !args.replace_all) {
+          return fail(
+            "Text to replace must be unique within the file. Provide a more specific old_text.",
+          );
+        }
+
+        if (args.replace_all) {
+          updated = original.split(args.old_text).join(replacement);
+        } else {
+          updated = original.replace(args.old_text, replacement);
+        }
       }
-
-      const occurrences = original.split(args.old_text).length - 1;
-      if (occurrences === 0) {
-        return fail(`Text not found in file: ${args.old_text}`);
-      }
-
-      if (occurrences > 1) {
-        return fail(
-          "Text to replace must be unique within the file. Provide a more specific old_text.",
-        );
-      }
-
-      updated = original.replace(args.old_text, replacement);
-
-      const relativePath = path.relative(process.cwd(), resolvedPath);
 
       if (updated === original) {
-        return ok(`file updated: ${relativePath} (no changes made)`);
+        return ok(`file updated: ${resolvedPath} (no changes made)`);
       }
 
       await fsp.writeFile(resolvedPath, updated, "utf-8");
-      return ok(`file updated: ${relativePath}`);
+      return ok(`file updated: ${resolvedPath}`);
     } catch (err) {
       return fail(err instanceof Error ? err.message : String(err));
     }
