@@ -1,5 +1,8 @@
+import { spawn } from "node:child_process";
 import z from "zod";
-import { fail, ok, runCommand, TOOL_OUTPUT_LIMIT, tool } from "./utils.ts";
+import { fail, ok, TOOL_OUTPUT_LIMIT, tool } from "./utils.ts";
+
+const SHELL_COMMAND_TIMEOUT = 15000;
 
 export const run_shell_command = tool({
   name: "run_shell_command",
@@ -11,6 +14,12 @@ export const run_shell_command = tool({
       .optional()
       .describe(
         `The maximum number of characters to return from the command output. Defaults to ${TOOL_OUTPUT_LIMIT}.`,
+      ),
+    timeout: z
+      .number()
+      .optional()
+      .describe(
+        `The maximum time in milliseconds to wait for the command to complete. Defaults to ${SHELL_COMMAND_TIMEOUT}.`,
       ),
   }),
   async execute(args) {
@@ -24,7 +33,9 @@ export const run_shell_command = tool({
         return fail("Limit must be a positive integer.");
       }
 
-      const result = await runCommand(command);
+      const timeout = args.timeout ?? SHELL_COMMAND_TIMEOUT;
+
+      const result = await runCommand(command, [], timeout);
       return ok(
         result.stdout && !result.stderr
           ? result.stdout
@@ -40,3 +51,38 @@ export const run_shell_command = tool({
     }
   },
 });
+
+function runCommand(command: string, args: string[], timeout: number) {
+  return new Promise<{
+    stdout: string;
+    stderr: string;
+    code: number | null;
+    signal: NodeJS.Signals | null;
+  }>((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd: process.cwd(),
+      shell: true,
+      timeout,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    let stdout = "";
+    let stderr = "";
+
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+    });
+
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+
+    child.on("error", (error) => {
+      reject(error);
+    });
+
+    child.on("close", (code, signal) => {
+      resolve({ stdout, stderr, code, signal });
+    });
+  });
+}
