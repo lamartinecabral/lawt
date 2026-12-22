@@ -1,7 +1,7 @@
 import { getWebSearchClient } from "@lamartinecabral/web-search";
 import z from "zod";
-import { getProviders, hasMessage } from "../utils/index.ts";
-import { fail, ok, tool } from "./utils.ts";
+import { getProviders } from "../utils/index.ts";
+import { fail, hasMessage, ok, tool } from "./utils.ts";
 
 export const getClient = async () => {
   const provider = await getProviders();

@@ -2,8 +2,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { glob } from "tinyglobby";
 import z from "zod";
-import { hasMessage } from "../utils/index.ts";
-import { fail, getResolvedPath, ok, tool } from "./utils.ts";
+import { fail, getResolvedPath, hasMessage, ok, tool } from "./utils.ts";
 
 export const grep_search = tool({
   name: "grep_search",

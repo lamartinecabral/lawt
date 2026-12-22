@@ -1,5 +1,4 @@
 import type OpenAI from "openai";
-import { hasMessage } from "../utils/index.ts";
 import { file_search } from "./file-search.tool.ts";
 import { grep_search } from "./grep-search.tool.ts";
 import { list_directory } from "./list-directory.tool.ts";
@@ -7,7 +6,7 @@ import { load_pdf } from "./load-pdf.tool.ts";
 import { read_file } from "./read-file.tool.ts";
 import { replace_string_in_file } from "./replace-string-in-file.tool.ts";
 import { run_shell_command } from "./run-shell-command.tool.ts";
-import { fail } from "./utils.ts";
+import { fail, hasMessage } from "./utils.ts";
 import { view_image } from "./view-image.tool.ts";
 import { fetch_page_content, web_search } from "./web-search.tool.ts";
 import { write_file } from "./write-file.tool.ts";

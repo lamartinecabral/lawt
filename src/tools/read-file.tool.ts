@@ -2,11 +2,11 @@ import { isUtf8 } from "node:buffer";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import z from "zod";
-import { hasMessage } from "../utils/index.ts";
 import {
   extractPdfText,
   fail,
   getResolvedPath,
+  hasMessage,
   imageMimeTypes,
   ok,
   TOOL_OUTPUT_LIMIT,

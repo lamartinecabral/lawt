@@ -1,12 +1,8 @@
 import type { Command } from "commander";
 import pc from "picocolors";
+import { hasMessage } from "../tools/utils.ts";
 import type { Providers } from "../utils/index.ts";
-import {
-  getProviders,
-  hasMessage,
-  isRecord,
-  saveProviders,
-} from "../utils/index.ts";
+import { getProviders, isRecord, saveProviders } from "../utils/index.ts";
 import { finish, prompt } from "../utils/io.ts";
 import { loadSettings, setInferenceProvider } from "../utils/settings.ts";
 

@@ -175,3 +175,6 @@ const truncate = (str = "", len = 300) => {
   }
   return str;
 };
+
+export const hasMessage = (error: unknown): error is { message: string } =>
+  !!error && typeof error === "object" && "message" in error;
