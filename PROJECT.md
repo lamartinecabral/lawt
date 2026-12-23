@@ -40,19 +40,19 @@ Interactive commands are `/exit` and `/quit` to leave, `/usage` to show token us
 
 The model can call these built-in tools when they are included in the selected toolset:
 
-| Tool                     | Purpose                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `list_directory`         | List files and subdirectories at a workspace path.                   |
-| `read_file`              | Read text by line range or extract text from a PDF.                  |
-| `view_image`             | Load an image as visual input.                                       |
-| `load_pdf`               | Extract text from or render a specified PDF page.                    |
-| `write_file`             | Create a file and parent directories, or overwrite an existing file. |
+| Tool                     | Purpose                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `list_directory`         | List files and subdirectories at a workspace path.                                                    |
+| `read_file`              | Read text by line range or extract text from a PDF.                                                   |
+| `view_image`             | Load an image as visual input.                                                                        |
+| `load_pdf`               | Extract text from or render a specified PDF page.                                                     |
+| `write_file`             | Create a file and parent directories, or overwrite an existing file.                                  |
 | `replace_string_in_file` | Replace an exact string, append text when `old_text` is empty, or replace all matches when requested. |
-| `file_search`            | Find files by glob pattern.                                          |
-| `grep_search`            | Search file contents with a literal string or regular expression.    |
-| `run_shell_command`      | Run a shell command from the current working directory (15-second default timeout). |
-| `web_search`             | Search the live web.                                                 |
-| `fetch_page_content`     | Fetch a URL and extract its page text.                               |
+| `file_search`            | Find files by glob pattern.                                                                           |
+| `grep_search`            | Search file contents with a literal string or regular expression.                                     |
+| `run_shell_command`      | Run a shell command from the current working directory (15-second default timeout).                   |
+| `web_search`             | Search the live web.                                                                                  |
+| `fetch_page_content`     | Fetch a URL and extract its page text.                                                                |
 
 File tools resolve paths against the current working directory and reject paths that resolve outside it. Shell commands run from that directory; the model may request a different timeout in milliseconds. Successful tool output is limited to 10,000 characters before being passed back to the model.
 
@@ -60,12 +60,12 @@ File tools resolve paths against the current working directory and reject paths 
 
 The `--toolset` option, or the `toolset` setting in `~/.lawt/settings.json`, chooses which tools are offered to the model. The default is `all`.
 
-| Toolset      | Tools included |
-| ------------ | -------------- |
-| `all`        | All built-in tools. |
-| `essential`  | File listing and reading, file search, file editing, and shell commands. |
-| `terminal`   | File editing and shell commands. |
-| `readonly`   | File listing and reading, file search, web search and fetching, PDF reading, and image viewing. |
+| Toolset     | Tools included                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `all`       | All built-in tools.                                                                             |
+| `essential` | File listing and reading, file search, file editing, and shell commands.                        |
+| `terminal`  | File editing and shell commands.                                                                |
+| `readonly`  | File listing and reading, file search, web search and fetching, PDF reading, and image viewing. |
 
 For example, `lawt --toolset readonly` starts a session with the read-only set. The option is saved as the default for subsequent runs; choosing `all` restores access to the full toolset.
 
