@@ -39,7 +39,7 @@ const EXTRA_TOOLS: Tools = {
 };
 
 const toolsets = {
-  all: { ...EXTRA_TOOLS, ...READ_TOOLS, ...WRITE_TOOLS, ...TERMINAL_TOOLS },
+  all: { ...READ_TOOLS, ...WRITE_TOOLS, ...TERMINAL_TOOLS, ...EXTRA_TOOLS },
   essential: { ...READ_TOOLS, ...WRITE_TOOLS, ...TERMINAL_TOOLS },
   terminal: { ...WRITE_TOOLS, ...TERMINAL_TOOLS },
   readonly: { ...READ_TOOLS, ...EXTRA_TOOLS },
