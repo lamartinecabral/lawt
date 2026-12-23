@@ -29,14 +29,16 @@ With `--exec <task>`, the prompt is sent immediately and the process exits after
 - `--model <model>` (`-m`) selects a model. The selected model and reasoning effort are saved in `~/.lawt/settings.json`.
 - `--custom` (`-c`) allows a model ID without checking it against the provider's model list.
 - `--think <effort>` (`-t`) sets the reasoning effort sent to the provider. Use `null` to set the `reasoning_effort` request field to `null`.
+- `--toolset <name>` selects the tools made available to the model. The selected toolset is saved in `~/.lawt/settings.json`; see [Toolsets](#toolsets).
 - `--resume` (`-r`) loads the saved conversation for the current working directory.
 - `--temperature <number>` and `--top-p <number>` pass sampling settings to the chat completion request.
+- `--top-k <number>` passes a `top_k` sampling setting to the chat completion request.
 
-Interactive commands are `/exit` and `/quit` to leave, and `/export` to save the conversation to a timestamped JSON file in the current directory. To enter a multi-line prompt, enter `"""` on a line by itself, type the prompt, and close it with another `"""`. Escape cancels an in-progress response; Ctrl+C cancels the response or exits when idle.
+Interactive commands are `/exit` and `/quit` to leave, `/usage` to show token usage, and `/timings` to show timing data from the latest response. `/export` saves the conversation to a timestamped JSON file in the current directory; `/export toolcalls` saves the session's tool calls to a timestamped text file. To enter a multi-line prompt, enter `"""` on a line by itself, type the prompt, and close it with another `"""`. Escape cancels an in-progress response; Ctrl+C cancels the response or exits when idle.
 
 ### Workspace tools
 
-The model can call these built-in tools:
+The model can call these built-in tools when they are included in the selected toolset:
 
 | Tool                     | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
@@ -45,14 +47,27 @@ The model can call these built-in tools:
 | `view_image`             | Load an image as visual input.                                       |
 | `load_pdf`               | Extract text from or render a specified PDF page.                    |
 | `write_file`             | Create a file and parent directories, or overwrite an existing file. |
-| `replace_string_in_file` | Replace one exact, unique string in a file.                          |
+| `replace_string_in_file` | Replace an exact string, append text when `old_text` is empty, or replace all matches when requested. |
 | `file_search`            | Find files by glob pattern.                                          |
 | `grep_search`            | Search file contents with a literal string or regular expression.    |
-| `run_shell_command`      | Run a shell command from the current working directory.              |
+| `run_shell_command`      | Run a shell command from the current working directory (15-second default timeout). |
 | `web_search`             | Search the live web.                                                 |
 | `fetch_page_content`     | Fetch a URL and extract its page text.                               |
 
-File tools resolve paths against the current working directory and reject paths that resolve outside it. Shell commands run from that directory with a 15-second timeout. Successful tool output is limited to 10,000 characters before being passed back to the model.
+File tools resolve paths against the current working directory and reject paths that resolve outside it. Shell commands run from that directory; the model may request a different timeout in milliseconds. Successful tool output is limited to 10,000 characters before being passed back to the model.
+
+### Toolsets
+
+The `--toolset` option, or the `toolset` setting in `~/.lawt/settings.json`, chooses which tools are offered to the model. The default is `all`.
+
+| Toolset      | Tools included |
+| ------------ | -------------- |
+| `all`        | All built-in tools. |
+| `essential`  | File listing and reading, file search, file editing, and shell commands. |
+| `terminal`   | File editing and shell commands. |
+| `readonly`   | File listing and reading, file search, web search and fetching, PDF reading, and image viewing. |
+
+For example, `lawt --toolset readonly` starts a session with the read-only set. The option is saved as the default for subsequent runs; choosing `all` restores access to the full toolset.
 
 ### Conversation persistence
 
