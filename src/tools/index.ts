@@ -6,40 +6,51 @@ import { load_pdf } from "./load-pdf.tool.ts";
 import { read_file } from "./read-file.tool.ts";
 import { replace_string_in_file } from "./replace-string-in-file.tool.ts";
 import { run_shell_command } from "./run-shell-command.tool.ts";
+import type { tool } from "./utils.ts";
 import { fail, hasMessage } from "./utils.ts";
 import { view_image } from "./view-image.tool.ts";
 import { fetch_page_content, web_search } from "./web-search.tool.ts";
 import { write_file } from "./write-file.tool.ts";
 
-const ALL_TOOLS = {
+// biome-ignore lint/suspicious/noExplicitAny: must allow any tool
+type Tools = Record<string, ReturnType<typeof tool<any>>>;
+
+const READ_TOOLS: Tools = {
   list_directory,
   read_file,
-  view_image,
-  load_pdf,
-  write_file,
-  replace_string_in_file,
   file_search,
   grep_search,
+};
+
+const WRITE_TOOLS: Tools = {
+  write_file,
+  replace_string_in_file,
+};
+
+const TERMINAL_TOOLS: Tools = {
   run_shell_command,
+};
+
+const EXTRA_TOOLS: Tools = {
   web_search,
   fetch_page_content,
-} as const;
-
-const ESSENTIAL_TOOLS = {
-  list_directory,
-  read_file,
   load_pdf,
-  write_file,
-  replace_string_in_file,
-  file_search,
-  grep_search,
-  run_shell_command,
-} as const;
+  view_image,
+};
 
-type Toolset = "all" | "essential";
+const toolsets = {
+  all: { ...EXTRA_TOOLS, ...READ_TOOLS, ...WRITE_TOOLS, ...TERMINAL_TOOLS },
+  essential: { ...READ_TOOLS, ...WRITE_TOOLS, ...TERMINAL_TOOLS },
+  terminal: { ...WRITE_TOOLS, ...TERMINAL_TOOLS },
+  readonly: { ...READ_TOOLS, ...EXTRA_TOOLS },
+};
+
+export type Toolset = keyof typeof toolsets;
+export const isToolset = (value: unknown): value is Toolset =>
+  typeof value === "string" && value in toolsets;
 
 export function toolsToOpenAIFormat(toolset: Toolset = "all") {
-  const tools = toolset === "all" ? ALL_TOOLS : ESSENTIAL_TOOLS;
+  const tools = toolsets[toolset] || toolsets.all;
   return Object.values(tools).map<OpenAI.ChatCompletionFunctionTool>(
     (tool) => ({
       type: "function",
@@ -65,7 +76,7 @@ export async function executeToolCall(name: string, rawArgs: unknown) {
     };
   }
 
-  const tool = ALL_TOOLS[name];
+  const tool = toolsets.all[name];
   if (!tool) {
     return {
       name,

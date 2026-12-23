@@ -91,6 +91,7 @@ program
         modelId,
         session,
         reasoningEffort: thinking,
+        toolset: "all",
         otherSettings,
       });
       if (usageData) {

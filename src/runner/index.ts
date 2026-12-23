@@ -1,6 +1,7 @@
 import type OpenAI from "openai";
 import ora from "ora";
 import pc from "picocolors";
+import type { Toolset } from "../tools/index.ts";
 import { executeToolCall, toolsToOpenAIFormat } from "../tools/index.ts";
 import { Abortables, RateLimiter, sleep } from "../utils/index.ts";
 import type { Usage } from "../utils/io.ts";
@@ -27,6 +28,7 @@ type RunType = (_args: {
   client: OpenAI;
   modelId: string;
   session: Session;
+  toolset: Toolset;
   reasoningEffort: string | null | undefined;
   otherSettings: Record<string, unknown>;
 }) => Promise<ReturnType<typeof done>>;
@@ -37,6 +39,7 @@ export const run: RunType = async ({
   client,
   modelId,
   session,
+  toolset,
   reasoningEffort,
   otherSettings,
 }) => {
@@ -87,7 +90,7 @@ export const run: RunType = async ({
         client,
         model: modelId,
         session,
-        tools: await toolsToOpenAIFormat(),
+        tools: await toolsToOpenAIFormat(toolset),
         reasoningEffort,
         otherSettings,
         stream: true,

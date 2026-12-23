@@ -105,6 +105,10 @@ export type ToolResult =
   | { success: true; data: string; image?: ToolImage }
   | { success: false; error: string };
 
+/**
+ * this utility is a helper for defining tools, allowing type inference
+ * for the arguments of the execute function.
+ */
 export const tool = <T extends z.ZodObject>(params: {
   name: string;
   description: string;

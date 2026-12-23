@@ -1,10 +1,13 @@
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import type { Toolset } from "../tools/index.ts";
+import { isToolset } from "../tools/index.ts";
 
 export type LawtSettings = {
   model?: string;
   reasoningEffort?: string | null;
+  toolset?: Toolset;
   temperature?: number;
   top_p?: number;
   top_k?: number;
@@ -26,10 +29,11 @@ export const loadSettings = async (): Promise<LawtSettings> => {
     );
     if (!isRecord(value)) return {};
 
-    const { model, reasoningEffort, provider, ...rest } = value;
+    const { model, reasoningEffort, provider, toolset, ...rest } = value;
     return {
       ...rest,
       ...(typeof model === "string" ? { model } : {}),
+      ...(isToolset(toolset) ? { toolset } : {}),
       ...(typeof reasoningEffort === "string" || reasoningEffort === null
         ? { reasoningEffort }
         : {}),
@@ -45,6 +49,7 @@ export const loadSettings = async (): Promise<LawtSettings> => {
 export const saveSettings = async (settings: {
   model: string;
   reasoningEffort: string | null | undefined;
+  toolset?: Toolset | undefined;
 }): Promise<void> => {
   const filePath = settingsPath();
   let existing: Record<string, unknown> = {};
@@ -64,6 +69,7 @@ export const saveSettings = async (settings: {
         ...existing,
         model: settings.model,
         reasoningEffort: settings.reasoningEffort,
+        toolset: settings.toolset,
       },
       null,
       2,
