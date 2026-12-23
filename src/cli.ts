@@ -5,10 +5,12 @@ import OpenAI from "openai";
 import pc from "picocolors";
 import pkg from "../package.json" with { type: "json" };
 import {
-  loadProvider,
-  setListCommand,
-  showAvailableModels,
-} from "./commands/list.ts";
+  assertModel,
+  loadSystemPrompt,
+  parseReasoningEffort,
+  parseToolset,
+} from "./cli.helpers.ts";
+import { loadProvider, setListCommand } from "./commands/list.ts";
 import { setProviderCommand } from "./commands/provider.ts";
 import type { GenerateResult } from "./runner/generate.ts";
 import { run } from "./runner/index.ts";
@@ -28,11 +30,15 @@ program
   .option("-t, --think <effort>", "reasoning effort")
   .option("-r, --resume", "resume session")
   .option("-c, --custom", "allow a custom model ID")
+  .option(
+    "--toolset <value>",
+    "the toolset to use (all, essential, terminal, readonly)",
+  )
   .option("--temperature <temperature>", "set the temperature for the model")
   .option("--top-p <top_p>", "set the top_p for the model")
   .option("--top-k <top_k>", "set the top_k for the model")
   .action(async (options) => {
-    const { model, reasoningEffort, provider, ...otherSettings } =
+    const { model, reasoningEffort, provider, toolset, ...otherSettings } =
       await loadSettings();
 
     const client = new OpenAI(await loadProvider(provider?.inference));
@@ -41,9 +47,7 @@ program
       ? String(options.model ?? model)
       : await assertModel(client, options.model ?? model);
 
-    const systemPrompt = await loadSystemPrompt(
-      "You are an assistant with access to tools.",
-    );
+    const systemPrompt = await loadSystemPrompt();
 
     const session = new Session(
       [{ role: "system", content: systemPrompt }],
@@ -67,11 +71,19 @@ program
         ? reasoningEffort
         : parseReasoningEffort(options.think);
 
-    await saveSettings({ model: modelId, reasoningEffort: thinking });
+    const toolsetValue = parseToolset(options.toolset ?? toolset);
+
+    await saveSettings({
+      model: modelId,
+      reasoningEffort: thinking,
+      toolset: toolsetValue,
+    });
 
     console.log(pc.bgGreen(`LAWT - Local AI With Tools`));
     console.log(pc.dim(`   model: ${modelId}`));
     console.log(pc.dim(`thinking: ${String(thinking)}`));
+    if (toolsetValue && toolsetValue !== "all")
+      console.log(pc.dim(` toolset: ${toolsetValue}`));
 
     if (session.resumed) printMessages(session.messages);
 
@@ -91,7 +103,7 @@ program
         modelId,
         session,
         reasoningEffort: thinking,
-        toolset: "all",
+        toolset: toolsetValue ?? "all",
         otherSettings,
       });
       if (usageData) {
@@ -156,43 +168,6 @@ program
     printUsage(usage, true);
     finish();
   });
-
-const parseReasoningEffort = (value: string) => {
-  if (value === "null") return null;
-  if (!value) return undefined;
-  return String(value);
-};
-
-const loadSystemPrompt = async (defaultMessage: string) => {
-  let systemMessage = defaultMessage;
-  const systemPromptPaths = [
-    "./AGENTS.md",
-    `${process.env.HOME}/.lawt/AGENTS.md`,
-  ];
-  for (const p of systemPromptPaths) {
-    try {
-      const content = await fsp.readFile(p, "utf-8");
-      if (content.trim()) {
-        systemMessage = content.trim();
-        break;
-      }
-    } catch (_) {
-      // ignore
-    }
-  }
-  return systemMessage;
-};
-
-const assertModel = async (client: OpenAI, modelId: string | undefined) => {
-  const models = await client.models.list();
-
-  if (modelId && models.data.find((m) => m.id === modelId)) return modelId;
-
-  showAvailableModels({ models });
-
-  finish();
-  process.exit(1);
-};
 
 setListCommand(program);
 
