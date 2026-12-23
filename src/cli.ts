@@ -25,7 +25,7 @@ program
   .version(pkg.version, "-v, --version")
   .option("-m, --model <model>", "model ID")
   .option("-e, --exec <task_prompt>", "execute one task and exit")
-  .option("-t, --think <think>", "reasoning effort")
+  .option("-t, --think <effort>", "reasoning effort")
   .option("-r, --resume", "resume session")
   .option("-c, --custom", "allow a custom model ID")
   .option("--temperature <temperature>", "set the temperature for the model")
