@@ -92,7 +92,7 @@ describe("tool registry", () => {
   it("exports the active tool set", async () => {
     const tools = await toolsToOpenAIFormat();
     assert.deepStrictEqual(
-      tools.map((tool) => tool.function.name),
+      tools.map((tool) => tool.function.name).sort(),
       [
         "list_directory",
         "read_file",
@@ -105,7 +105,7 @@ describe("tool registry", () => {
         "run_shell_command",
         "web_search",
         "fetch_page_content",
-      ],
+      ].sort(),
     );
   });
 
