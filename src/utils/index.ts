@@ -8,25 +8,27 @@ const inferenceApiKeyPrefix = "lawt:v1:";
 const inferenceApiKeyPassword = "lawt-inference-provider-api-key-sekret-v1";
 
 type Abortable = { abort: () => unknown };
-export const Abortables = {
-  entries: new Set<Abortable>(),
+
+export class CancelController {
+  private entries = new Set<Abortable>();
+
   get size() {
     return this.entries.size;
-  },
-  add: function (entry: Abortable) {
+  }
+
+  add(entry: Abortable) {
     this.entries.add(entry);
-  },
-  delete: function (entry: Abortable) {
+  }
+
+  delete(entry: Abortable) {
     if (this.entries.has(entry)) this.entries.delete(entry);
-  },
-  abort: function () {
+  }
+
+  abort() {
     for (const entry of this.entries) entry.abort();
     this.entries.clear();
-  },
-};
-
-export const sleep = async (ms: number): Promise<void> =>
-  new Promise((r) => setTimeout(r, ms));
+  }
+}
 
 export class PauseController {
   private enabled = false;
@@ -202,19 +204,3 @@ export const saveProviders = async (providers: Providers): Promise<void> => {
     "utf8",
   );
 };
-
-export class RateLimiter {
-  private nextAvailableTime = 0;
-  private minInterval: number;
-
-  constructor(minInterval: number) {
-    this.minInterval = minInterval;
-  }
-
-  wait(): Promise<void> {
-    const now = Date.now();
-    const waitTime = Math.max(0, this.nextAvailableTime - now);
-    this.nextAvailableTime = now + waitTime + this.minInterval;
-    return sleep(waitTime);
-  }
-}
