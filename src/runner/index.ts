@@ -162,10 +162,9 @@ export const run: RunType = async ({
       tool_calls: toolCalls.length ? toolCalls : undefined,
     });
 
-    if (!toolCalls.length) {
-      if (controller.aborted) return done("cancelled");
-      return done("done", usage, timings);
-    }
+    if (!toolCalls.length) return done("done", usage, timings);
+
+    if (controller.aborted) return done("cancelled");
 
     const imageParts: OpenAI.ChatCompletionContentPart[] = [];
     for (const toolCall of toolCalls) {
