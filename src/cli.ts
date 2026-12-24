@@ -9,13 +9,14 @@ import {
   loadSystemPrompt,
   parseReasoningEffort,
   parseToolset,
+  printMessages,
+  printUsage,
 } from "./cli.helpers.ts";
 import { loadProvider, setListCommand } from "./commands/list.ts";
 import { setProviderCommand } from "./commands/provider.ts";
-import type { GenerateResult } from "./runner/generate.ts";
 import { run } from "./runner/index.ts";
-import type { Usage } from "./utils/io.ts";
-import { finish, printMessages, printUsage } from "./utils/io.ts";
+import type { GenerateResult, ToolCall, Usage } from "./runner/utils.ts";
+import { finish } from "./utils/io.ts";
 import { Session } from "./utils/session.ts";
 import { loadSettings, saveSettings } from "./utils/settings.ts";
 
@@ -139,7 +140,7 @@ program
               return a.role === "assistant";
             })
             .flatMap((a) => a.tool_calls)
-            .filter((a): a is OpenAI.ChatCompletionMessageFunctionToolCall => {
+            .filter((a): a is ToolCall => {
               return !!a && a.type === "function";
             })
             .map((a) => a.function)

@@ -4,25 +4,16 @@ import pc from "picocolors";
 import type { Toolset } from "../tools/index.ts";
 import { executeToolCall, toolsToOpenAIFormat } from "../tools/index.ts";
 import { Abortables, RateLimiter, sleep } from "../utils/index.ts";
-import type { Usage } from "../utils/io.ts";
-import { input, printMessage } from "../utils/io.ts";
+import { input } from "../utils/io.ts";
 import type { Session } from "../utils/session.ts";
-import type { GenerateResult, Thinking, ToolCall } from "./generate.ts";
 import {
   appendThinking,
   extraContent,
   generate,
   getThinking,
 } from "./generate.ts";
-
-type FinishReason =
-  | "done"
-  | "cancelled"
-  | "exit_command"
-  | "usage_command"
-  | "timings_command"
-  | "export_command"
-  | "export_toolcalls_command";
+import type { GenerateResult, Thinking, ToolCall, Usage } from "./utils.ts";
+import { done, isUsersTurn, printMessage } from "./utils.ts";
 
 type RunType = (_args: {
   client: OpenAI;
@@ -205,18 +196,4 @@ export const run: RunType = async ({
       session.push({ role: "user", content: imageParts });
     }
   }
-};
-
-const done = (
-  finishReason: FinishReason,
-  usage?: Usage,
-  timings?: GenerateResult["timings"],
-) => {
-  return { finishReason, usage, timings };
-};
-
-const isUsersTurn = (session: Session) => {
-  if (!session.messages.length) return true;
-  const lastMessage = session.messages[session.messages.length - 1];
-  return lastMessage.role !== "user" && lastMessage.role !== "tool";
 };

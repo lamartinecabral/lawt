@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import type OpenAI from "openai";
 import { isRecord } from "../utils/index.ts";
 import type { Session } from "../utils/session.ts";
+import type { GenerateResult, Thinking, ToolCall } from "./utils.ts";
 
 const LOG_CHUNKS = ["true", "1"].includes(String(process.env.LAWT_LOG_CHUNKS));
 
@@ -15,15 +16,6 @@ type GenerateParams = {
   stream: boolean;
   signal: AbortSignal;
 };
-
-export type GenerateResult = Partial<
-  { content: string } & Thinking & { tool_calls: ToolCall[] } & {
-      finish_reason: string;
-    } & {
-      usage?: OpenAI.Completions.CompletionUsage | null;
-      timings?: Record<string, unknown> | null;
-    }
->;
 
 export async function* generate({
   client,
@@ -117,7 +109,6 @@ export async function* generate({
   }
 }
 
-export type ToolCall = OpenAI.ChatCompletionMessageFunctionToolCall;
 type DeltaToolCall = OpenAI.ChatCompletionChunk.Choice.Delta.ToolCall;
 
 const appendToolCalls = (
@@ -142,11 +133,6 @@ const appendToolCalls = (
       lastCall.arguments += delta.function?.arguments ?? "";
     }
   }
-};
-
-export type Thinking = {
-  reasoning?: string;
-  reasoning_content?: string;
 };
 
 export const appendThinking = (obj: Thinking, delta: object) => {

@@ -1,7 +1,12 @@
 import fsp from "node:fs/promises";
 import type OpenAI from "openai";
+import pc from "picocolors";
 import { showAvailableModels } from "./commands/list.ts";
+import { getThinking } from "./runner/generate.ts";
+import type { ToolCall, Usage } from "./runner/utils.ts";
+import { printMessage } from "./runner/utils.ts";
 import { isToolset } from "./tools/index.ts";
+import { stringify } from "./utils/index.ts";
 import { finish } from "./utils/io.ts";
 
 export const parseReasoningEffort = (value: string) => {
@@ -47,4 +52,75 @@ export const assertModel = async (
 
   finish();
   process.exit(1);
+};
+
+export const printUsage = (usage: Usage, short?: boolean) => {
+  if (!usage.total_completion_tokens && !usage.last_request) return false;
+  console.log();
+  console.log(
+    pc.dim(`total_completion_tokens: ${usage.total_completion_tokens}`),
+  );
+  if (usage.last_request) {
+    if (short && usage.last_request.total_tokens) {
+      console.log(
+        pc.dim(`total_tokens: ${stringify(usage.last_request.total_tokens)}`),
+      );
+    } else {
+      for (const [key, value] of Object.entries(usage.last_request)) {
+        console.log(pc.dim(`${key}: ${stringify(value)}`));
+      }
+    }
+  }
+  return true;
+};
+
+export const printMessages = (
+  messages: OpenAI.ChatCompletionMessageParam[],
+) => {
+  const toolCalls: ToolCall[] = [];
+  for (const message of messages) {
+    if (message.role === "user") {
+      printMessage("user", displayContent(message.content));
+      continue;
+    }
+
+    if (message.role === "assistant") {
+      const reasoning = getThinking(message);
+
+      if (reasoning) printMessage("thinking", reasoning);
+
+      if (message.content) printMessage("bot", String(message.content));
+
+      if (message.tool_calls)
+        toolCalls.push(
+          ...message.tool_calls.filter(
+            (t): t is ToolCall => t.type === "function",
+          ),
+        );
+      continue;
+    }
+
+    if (message.role === "tool") {
+      const toolCall = toolCalls.find(({ id }) => id === message.tool_call_id);
+      if (!toolCall) continue;
+      const { name, arguments: args } = toolCall.function ?? {};
+      const output = message.content;
+      printMessage("tool", name, args, output);
+    }
+  }
+};
+
+const displayContent = (
+  content: OpenAI.ChatCompletionUserMessageParam["content"],
+) => {
+  if (typeof content === "string") return content;
+  return content
+    .map((part) =>
+      part.type === "text"
+        ? part.text
+        : part.type === "image_url"
+          ? "[image attached]"
+          : "[media attached]",
+    )
+    .join("\n");
 };
