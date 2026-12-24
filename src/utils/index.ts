@@ -28,6 +28,46 @@ export const Abortables = {
 export const sleep = async (ms: number): Promise<void> =>
   new Promise((r) => setTimeout(r, ms));
 
+export class PauseController {
+  private enabled = false;
+  private paused = false;
+  private resumeWaiter: (() => void) | undefined;
+
+  get isPaused() {
+    return this.paused;
+  }
+
+  setEnabled(enabled: boolean) {
+    this.enabled = enabled;
+    if (!enabled) this.setPaused(false);
+  }
+
+  toggle(): boolean | undefined {
+    if (!this.enabled) return undefined;
+    return this.setPaused(!this.paused);
+  }
+
+  wait(): Promise<void> {
+    if (!this.paused) return Promise.resolve();
+    return new Promise((resolve) => {
+      this.resumeWaiter = resolve;
+    });
+  }
+
+  resume() {
+    this.setPaused(false);
+  }
+
+  private setPaused(paused: boolean): boolean {
+    this.paused = paused;
+    if (!paused) {
+      this.resumeWaiter?.();
+      this.resumeWaiter = undefined;
+    }
+    return this.paused;
+  }
+}
+
 export const ellipsis = (str = "", len = 50, lines = 0) => {
   const result =
     len && str.length > len ? `${str.substring(0, len - 1)}…` : str;

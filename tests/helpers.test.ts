@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { appendThinking, getThinking } from "../src/runner/generate.ts";
-import { ellipsis, stringify } from "../src/utils/index.ts";
+import { ellipsis, PauseController, stringify } from "../src/utils/index.ts";
 
 describe("thinking helpers", () => {
   it("appends both supported reasoning fields", () => {
@@ -50,5 +50,34 @@ describe("utility helpers", () => {
     assert.strictEqual(stringify("text"), "text");
     assert.strictEqual(stringify({ answer: 1 }), '{"answer":1}');
     assert.strictEqual(stringify(12), "12");
+  });
+});
+
+describe("pause controller", () => {
+  it("defers a pause until a safe point and resumes on the next toggle", async () => {
+    const pause = new PauseController();
+    pause.setEnabled(true);
+    assert.equal(pause.toggle(), true);
+
+    let resumed = false;
+    const waiting = pause.wait().then(() => {
+      resumed = true;
+    });
+    await Promise.resolve();
+    assert.equal(resumed, false);
+
+    assert.equal(pause.toggle(), false);
+    await waiting;
+    assert.equal(resumed, true);
+  });
+
+  it("ignores toggles while disabled and releases a pending wait when disabled", async () => {
+    const pause = new PauseController();
+    assert.equal(pause.toggle(), undefined);
+    pause.setEnabled(true);
+    pause.toggle();
+    const waiting = pause.wait();
+    pause.setEnabled(false);
+    await waiting;
   });
 });
