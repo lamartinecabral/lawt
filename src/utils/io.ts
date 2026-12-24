@@ -1,5 +1,7 @@
 import readline from "node:readline";
-import { Abortables } from "./index.ts";
+import { CancelController } from "./index.ts";
+
+export const Abortables = new CancelController();
 
 const rl = readline.createInterface({
   input: process.stdin,

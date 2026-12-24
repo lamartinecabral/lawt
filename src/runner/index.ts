@@ -3,8 +3,7 @@ import ora from "ora";
 import pc from "picocolors";
 import type { Toolset } from "../tools/index.ts";
 import { executeToolCall, toolsToOpenAIFormat } from "../tools/index.ts";
-import { Abortables, RateLimiter, sleep } from "../utils/index.ts";
-import { input } from "../utils/io.ts";
+import { Abortables, input } from "../utils/io.ts";
 import type { Session } from "../utils/session.ts";
 import {
   appendThinking,
@@ -13,7 +12,13 @@ import {
   getThinking,
 } from "./generate.ts";
 import type { GenerateResult, Thinking, ToolCall, Usage } from "./utils.ts";
-import { done, isUsersTurn, printMessage } from "./utils.ts";
+import {
+  done,
+  isUsersTurn,
+  printMessage,
+  RateLimiter,
+  sleep,
+} from "./utils.ts";
 
 type RunType = (_args: {
   client: OpenAI;

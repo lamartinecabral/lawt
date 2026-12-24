@@ -11,19 +11,15 @@ type Abortable = { abort: () => unknown };
 
 export class CancelController {
   private entries = new Set<Abortable>();
-
   get size() {
     return this.entries.size;
   }
-
   add(entry: Abortable) {
     this.entries.add(entry);
   }
-
   delete(entry: Abortable) {
     if (this.entries.has(entry)) this.entries.delete(entry);
   }
-
   abort() {
     for (const entry of this.entries) entry.abort();
     this.entries.clear();
@@ -34,32 +30,26 @@ export class PauseController {
   private enabled = false;
   private paused = false;
   private resumeWaiter: (() => void) | undefined;
-
   get isPaused() {
     return this.paused;
   }
-
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
     if (!enabled) this.setPaused(false);
   }
-
   toggle(): boolean | undefined {
     if (!this.enabled) return undefined;
     return this.setPaused(!this.paused);
   }
-
   wait(): Promise<void> {
     if (!this.paused) return Promise.resolve();
     return new Promise((resolve) => {
       this.resumeWaiter = resolve;
     });
   }
-
   resume() {
     this.setPaused(false);
   }
-
   private setPaused(paused: boolean): boolean {
     this.paused = paused;
     if (!paused) {
