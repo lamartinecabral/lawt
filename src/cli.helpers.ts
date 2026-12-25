@@ -124,3 +124,19 @@ const displayContent = (
     )
     .join("\n");
 };
+
+export const printIntro = (
+  title: string,
+  details: Array<[string, unknown, boolean] | [string, unknown]>,
+) => {
+  console.log(pc.bgGreen(title)); 
+  const detailKeyLength = Math.max(
+    ...details.filter((a) => a.length < 3 || a[2]).map(([key]) => key.length),
+  );
+  for (const [key, value, show] of details) {
+    if (show === false) continue;
+    console.log(
+      pc.dim(`${key.padStart(detailKeyLength, " ")}: ${String(value)}`),
+    );
+  }
+};

@@ -9,6 +9,7 @@ import {
   loadSystemPrompt,
   parseReasoningEffort,
   parseToolset,
+  printIntro,
   printMessages,
   printUsage,
 } from "./cli.helpers.ts";
@@ -80,11 +81,11 @@ program
       toolset: toolsetValue,
     });
 
-    console.log(pc.bgGreen(`LAWT - Local AI With Tools`));
-    console.log(pc.dim(`   model: ${modelId}`));
-    console.log(pc.dim(`thinking: ${String(thinking)}`));
-    if (toolsetValue && toolsetValue !== "all")
-      console.log(pc.dim(` toolset: ${toolsetValue}`));
+    printIntro(`LAWT - Local AI With Tools`, [
+      ["model", modelId],
+      ["thinking", thinking, thinking !== undefined],
+      ["toolset", toolsetValue, !!toolsetValue && toolsetValue !== "all"],
+    ]);
 
     if (session.resumed) printMessages(session.messages);
 
