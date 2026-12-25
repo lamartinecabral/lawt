@@ -129,7 +129,7 @@ export const printIntro = (
   title: string,
   details: Array<[string, unknown, boolean] | [string, unknown]>,
 ) => {
-  console.log(pc.bgGreen(title)); 
+  console.log(pc.bgGreen(title));
   const detailKeyLength = Math.max(
     ...details.filter((a) => a.length < 3 || a[2]).map(([key]) => key.length),
   );

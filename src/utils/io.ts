@@ -1,6 +1,7 @@
 import readline from "node:readline";
-import { CancelController } from "./index.ts";
+import { CancelController, PauseController } from "./index.ts";
 
+export const Pause = new PauseController();
 export const Abortables = new CancelController();
 
 const rl = readline.createInterface({
@@ -11,17 +12,24 @@ const rl = readline.createInterface({
 readline.emitKeypressEvents(process.stdin, rl);
 
 export const finish = () => {
+  Pause.resume();
   Abortables.abort();
   rl.close();
 };
 
 process.stdin.on("keypress", (_str, key) => {
   if (key.ctrl && key.name === "c") {
-    if (Abortables.size) Abortables.abort();
-    else finish();
+    if (Abortables.size) {
+      Pause.resume();
+      Abortables.abort();
+    } else finish();
   }
   if (key.name === "escape") {
+    Pause.resume();
     Abortables.abort();
+  }
+  if (key.name === "space") {
+    Pause.toggle();
   }
 });
 

@@ -1,6 +1,7 @@
 import type OpenAI from "openai";
 import pc from "picocolors";
 import { ellipsis, stringify } from "../utils/index.ts";
+import { Pause } from "../utils/io.ts";
 import type { Session } from "../utils/session.ts";
 
 export const isUsersTurn = (session: Session) => {
@@ -104,3 +105,11 @@ export class RateLimiter {
     return sleep(waitTime);
   }
 }
+
+export const setPauseEnabled = (enabled: boolean) => Pause.setEnabled(enabled);
+export const waitIfPaused = async () => {
+  if (!Pause.isPaused) return;
+  console.log(pc.green("\nPaused"), pc.dim("(Press Space to resume)"));
+  await Pause.wait();
+  console.log(pc.green("\nResuming..."));
+};
