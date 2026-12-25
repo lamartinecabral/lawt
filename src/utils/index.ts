@@ -29,7 +29,7 @@ export class CancelController {
 export class PauseController {
   private enabled = false;
   private paused = false;
-  private resumeWaiter: (() => void) | undefined;
+  private resumeWaiters: Array<() => void> = [];
   get isPaused() {
     return this.paused;
   }
@@ -44,7 +44,7 @@ export class PauseController {
   wait(): Promise<void> {
     if (!this.paused) return Promise.resolve();
     return new Promise((resolve) => {
-      this.resumeWaiter = resolve;
+      this.resumeWaiters.push(resolve);
     });
   }
   resume() {
@@ -53,8 +53,8 @@ export class PauseController {
   private setPaused(paused: boolean): boolean {
     this.paused = paused;
     if (!paused) {
-      this.resumeWaiter?.();
-      this.resumeWaiter = undefined;
+      this.resumeWaiters.forEach((resolve) => void resolve());
+      this.resumeWaiters = [];
     }
     return this.paused;
   }
